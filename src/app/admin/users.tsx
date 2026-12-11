@@ -228,18 +228,26 @@ export default function UsersPage() {
   const [actingId, setActingId] = useState<number | null>(null);
   const [togglingId, setTogglingId] = useState<number | null>(null);
 
-  const actFarm = async (farmId: number, action: "approve" | "reject") => {
-    setActingId(farmId);
-    try {
-      if (action === "approve") await farmService.approve(farmId);
-      else await farmService.reject(farmId, "Hồ sơ nông trại chưa đủ minh chứng");
-      refetchFarms();
-    } catch (err) {
-      notify("Không thể cập nhật nông trại", errMessage(err));
-    } finally {
-      setActingId(null);
+const actFarm = async (farmId: number, action: "approve" | "reject") => {
+  setActingId(farmId);
+
+  try {
+    if (action === "approve") {
+      await farmService.approve(farmId, "Low");
+    } else {
+      await farmService.reject(
+        farmId,
+        "Hồ sơ nông trại chưa đủ minh chứng"
+      );
     }
-  };
+
+    refetchFarms();
+  } catch (err) {
+    notify("Không thể cập nhật nông trại", errMessage(err));
+  } finally {
+    setActingId(null);
+  }
+};
 
   const toggleStatus = async (u: User) => {
     const isDisabled = u.status === "Disabled";

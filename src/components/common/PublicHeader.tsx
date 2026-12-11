@@ -64,6 +64,7 @@ export function PublicHeader() {
             <NavLink href="/products" label="Sản phẩm" />
             <NavLink href="/trace" label="Truy xuất QR" icon />
             <NavLink href="/orders" label="Đơn hàng" />
+            <NavLink href="/chatbot" label="Trợ lý AI" />
           </View>
         ) : null}
 
@@ -122,6 +123,7 @@ export function PublicHeader() {
             ["/products", "Sản phẩm"],
             ["/trace", "Truy xuất QR"],
             ["/orders", "Đơn hàng"],
+            ["/chatbot", "Trợ lý AI"],
             ["/seller", "Kênh nông dân"],
             ["/admin", "Admin"],
           ].map(([href, label]) => (
