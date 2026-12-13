@@ -276,7 +276,7 @@ export default function ChatbotScreen() {
   };
 
   return (
-    <Screen>
+  <Screen scroll={false}>
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
