@@ -14,11 +14,14 @@ import { Screen } from "@/components/ui/Screen";
 import { Txt } from "@/components/ui/Txt";
 import { colors } from "@/theme";
 import { geminiService } from "@/services/geminiService";
-
+import { Link } from "expo-router";
+import type { GeminiProduct } from "@/services/geminiService";
 type ChatMessage = {
   id: string;
   text: string;
   sender: "user" | "bot";
+  ingredients?: string[];
+  products?: GeminiProduct[];
 };
 
 export default function ChatbotScreen() {
@@ -39,6 +42,7 @@ export default function ChatbotScreen() {
     listRef.current?.scrollToEnd({ animated: true });
   }, [messages, loading]);
 
+
   const handleSend = async () => {
     const message = input.trim();
 
@@ -55,9 +59,23 @@ export default function ChatbotScreen() {
     setLoading(true);
 
     try {
-      const response = await geminiService.chat(message);
 
-      if (!response.success || !response.data?.reply) {
+      const response = await geminiService.chat(message);
+      console.log("========== GEMINI RESPONSE ==========");
+      console.log("Response:", response);
+      console.log("Success:", response?.success);
+      console.log("Message:", response?.message);
+      console.log("Data:", response?.data);
+      console.log("=====================================");
+      // Ưu tiên hiển thị thông báo lỗi do backend trả về
+      if (!response.success) {
+        throw new Error(
+          response.message || "Chatbot hiện không thể phản hồi."
+        );
+      }
+
+      // Chỉ kiểm tra reply khi request thành công
+      if (!response.data?.reply) {
         throw new Error("Gemini không trả về nội dung.");
       }
 
@@ -65,17 +83,43 @@ export default function ChatbotScreen() {
         id: `${Date.now()}-bot`,
         text: response.data.reply,
         sender: "bot",
+        ingredients: response.data.ingredients ?? [],
+        products: response.data.products ?? [],
       };
 
       setMessages((prev) => [...prev, botMessage]);
-    } catch (error) {
-      console.error("Chatbot error:", error);
+
+
+    } catch (error: unknown) {
+      console.log("========== CHATBOT API ERROR ==========");
+      console.log("Full error:", error);
+      console.log("========================================");
+
+      let errorMessage =
+        "Không thể kết nối trợ lý AI. Vui lòng thử lại sau.";
+
+      if (typeof error === "object" && error !== null) {
+        const err = error as {
+          message?: unknown;
+          response?: {
+            data?: {
+              message?: unknown;
+            };
+          };
+        };
+
+        if (typeof err.response?.data?.message === "string") {
+          errorMessage = err.response.data.message;
+        } else if (typeof err.message === "string") {
+          errorMessage = err.message;
+        }
+      }
 
       setMessages((prev) => [
         ...prev,
         {
           id: `${Date.now()}-error`,
-          text: "Không thể kết nối trợ lý AI. Vui lòng thử lại sau.",
+          text: errorMessage,
           sender: "bot",
         },
       ]);
@@ -83,6 +127,7 @@ export default function ChatbotScreen() {
       setLoading(false);
     }
   };
+
 
   const renderMessage = ({ item }: { item: ChatMessage }) => {
     const isUser = item.sender === "user";
@@ -108,6 +153,123 @@ export default function ChatbotScreen() {
           >
             {item.text}
           </Txt>
+
+          {!isUser && item.ingredients && item.ingredients.length > 0 && (
+            <View style={{ marginTop: 12 }}>
+              <Txt
+                size={14}
+                weight="700"
+                color={colors.foreground}
+                style={{ marginBottom: 6 }}
+              >
+                Nguyên liệu cần chuẩn bị
+              </Txt>
+
+              {item.ingredients.map((ingredient, index) => (
+                <Txt
+                  key={`${ingredient}-${index}`}
+                  size={13}
+                  lh={20}
+                  color={colors.foreground}
+                >
+                  • {ingredient}
+                </Txt>
+              ))}
+            </View>
+          )}
+
+          {!isUser && item.products && item.products.length > 0 && (
+            <View style={{ marginTop: 14 }}>
+              <Txt
+                size={14}
+                weight="700"
+                color={colors.foreground}
+                style={{ marginBottom: 8 }}
+              >
+                Sản phẩm có trên VegetWeb
+              </Txt>
+
+              {item.products.map((product) => (
+                <View
+                  key={product.id}
+                  style={{
+                    backgroundColor: "#FFFFFF",
+                    borderWidth: 1,
+                    borderColor: "#DCFCE7",
+                    borderRadius: 12,
+                    padding: 10,
+                    marginBottom: 8,
+                  }}
+                >
+                  <Txt
+                    size={14}
+                    weight="700"
+                    color={colors.foreground}
+                  >
+                    {product.name}
+                  </Txt>
+
+                  <Txt
+                    size={14}
+                    weight="700"
+                    color={colors.primary}
+                    style={{ marginTop: 5 }}
+                  >
+                    {new Intl.NumberFormat("vi-VN", {
+                      style: "currency",
+                      currency: "VND",
+                    }).format(product.price)}
+                  </Txt>
+
+                  {product.categoryName ? (
+                    <Txt size={12} lh={18} muted style={{ marginTop: 4 }}>
+                      Danh mục: {product.categoryName}
+                    </Txt>
+                  ) : null}
+
+                  {product.farmName ? (
+                    <Txt size={12} lh={18} muted style={{ marginTop: 2 }}>
+                      Nông trại: {product.farmName}
+                    </Txt>
+                  ) : null}
+
+                  {product.farmAddress ? (
+                    <Txt size={12} lh={18} muted style={{ marginTop: 2 }}>
+                      Địa chỉ: {product.farmAddress}
+                    </Txt>
+                  ) : null}
+
+                  <Link
+                    href={{
+                      pathname: "/(shop)/products/[id]",
+                      params: { id: String(product.id) },
+                    }}
+                    asChild
+                  >
+                    <Pressable
+                      style={{
+                        marginTop: 10,
+                        backgroundColor: colors.primary,
+                        paddingVertical: 9,
+                        borderRadius: 8,
+                        alignItems: "center",
+                      }}
+                    >
+                      <Txt size={13} weight="700" color={colors.primaryFg}>
+                        Xem sản phẩm
+                      </Txt>
+                    </Pressable>
+                  </Link>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {!isUser && item.products?.length === 0 && item.ingredients?.length ? (
+            <Txt size={12} lh={18} muted style={{ marginTop: 10 }}>
+              Hiện chưa tìm thấy sản phẩm phù hợp trong cửa hàng VegetWeb.
+            </Txt>
+          ) : null}
         </View>
       </View>
     );

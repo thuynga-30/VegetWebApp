@@ -206,15 +206,16 @@ export default function HomePage() {
           ? msg("Đang tải danh mục...")
           : categories.error
             ? msg("Không thể tải danh mục.", true)
-            : categories.data && categories.data.length > 0
-              ? (
+            : categories.data && categories.data.length > 0 ? (
                 <Grid cols={isMd ? 5 : 2} gap={16}>
                   {categories.data.map((c) => (
                     <CategoryTile key={c.id} id={c.id} name={c.name} />
                   ))}
                 </Grid>
+              ) : (
+                msg("Chưa có danh mục.")
               )
-              : msg("Chưa có danh mục.")}
+            }
       </Section>
 
       {/* ===== SẢN PHẨM NỔI BẬT ===== */}
