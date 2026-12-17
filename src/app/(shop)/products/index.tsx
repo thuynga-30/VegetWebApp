@@ -126,7 +126,8 @@ export default function ProductListPage() {
         page,
         limit: LIMIT,
       }),
-    [keyword, category, trustLevels, sort, page]
+    [keyword, category, trustLevels, sort, page],
+    ["stock"]
   );
 
   const setCategory = (id: string) => router.setParams({ category: id || undefined } as any);

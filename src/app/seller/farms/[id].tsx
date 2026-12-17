@@ -24,7 +24,8 @@ export default function FarmProfilePage() {
 
   const { data: farm, loading, refetch } = useFetch(
     () => (Number.isFinite(farmId) ? farmService.getMyFarm(farmId) : Promise.resolve(null)),
-    [farmId]
+    [farmId],
+    ["farms"]
   );
 
   const [form, setForm] = useState({ farm_name: "", owner_name: "", address: "", description: "", area_ha: "", farming_method: "" });
@@ -51,7 +52,9 @@ export default function FarmProfilePage() {
         farming_method: farm.farming_method ?? "",
       });
     }
-  }, [farm]);
+    // Chỉ điền form khi mở trang trại khác, để tải ngầm không ghi đè chữ đang gõ
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [farm?.id]);
 
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 

@@ -7,6 +7,7 @@ import {
 
 import { cartService } from "@/services/cartService";
 import { useAuth } from "@/hooks/useAuth";
+import { useRealtime } from "@/hooks/useRealtime";
 
 export interface CartLine {
     cart_id: number;
@@ -61,7 +62,8 @@ export function CartProvider({
     const [items, setItems] = useState<CartLine[]>([]);
     const [loading, setLoading] = useState(false);
 
-    const refreshCart = async () => {
+    // silent = true: tải ngầm, không hiện trạng thái đang tải
+    const refreshCart = async (silent = false) => {
         // Chưa đăng nhập, hoặc là seller/admin: không gọi API (tránh lỗi 403)
         if (!isBuyer) {
             setItems([]);
@@ -69,7 +71,7 @@ export function CartProvider({
         }
 
         try {
-            setLoading(true);
+            if (!silent) setLoading(true);
 
             const response = await cartService.getMyCart();
 
@@ -104,7 +106,7 @@ export function CartProvider({
             setItems(mappedItems);
         } catch (error) {
             console.error("Get cart error:", error);
-            setItems([]);
+            if (!silent) setItems([]);
         } finally {
             setLoading(false);
         }
@@ -115,6 +117,11 @@ export function CartProvider({
         refreshCart();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isBuyer]);
+
+    // Giỏ đổi ở thiết bị khác, hoặc tồn kho thay đổi
+    useRealtime(["cart", "stock"], () => {
+        refreshCart(true);
+    });
 
     const addItem = async (
         batchId: number,
@@ -180,7 +187,7 @@ export function CartProvider({
                 removeItem,
 
                 clearCart,
-                refreshCart,
+                refreshCart: () => refreshCart(),
 
                 totalItems,
                 totalPrice,

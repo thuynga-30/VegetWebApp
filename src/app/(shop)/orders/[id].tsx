@@ -35,7 +35,7 @@ function Card({ title, children, mt }: { title: string; children: React.ReactNod
 
 export default function OrderDetailPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: order, loading, refetch } = useFetch(() => orderService.getById(Number(id)), [id]);
+  const { data: order, loading, refetch } = useFetch(() => orderService.getById(Number(id)), [id], ["orders"]);
   const [confirming, setConfirming] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState("");

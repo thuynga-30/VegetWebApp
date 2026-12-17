@@ -223,7 +223,7 @@ export default function UsersPage() {
 
   const [role, setRole] = useState<RoleFilter>("");
   const { data: users, loading, refetch: refetchUsers } = useFetch(() => userService.getAll(role || undefined), [role]);
-  const { data: farms, refetch: refetchFarms } = useFetch(() => farmService.getAllAdmin(), []);
+  const { data: farms, refetch: refetchFarms } = useFetch(() => farmService.getAllAdmin(), [], ["farms"]);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [actingId, setActingId] = useState<number | null>(null);
   const [togglingId, setTogglingId] = useState<number | null>(null);

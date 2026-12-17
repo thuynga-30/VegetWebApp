@@ -69,8 +69,8 @@ function OrderRow({ o }: { o: any }) {
 
 export default function SellerOverviewPage() {
   const { isMd } = useLayout();
-  const { data: batches, loading: lb, error: eb, refetch: rb } = useFetch(() => batchService.getMyBatches(), []);
-  const { data: orders, loading: lo, error: eo, refetch: ro } = useFetch(() => orderService.getSellerOrders(), []);
+  const { data: batches, loading: lb, error: eb, refetch: rb } = useFetch(() => batchService.getMyBatches(), [], ["approvals", "stock"]);
+  const { data: orders, loading: lo, error: eo, refetch: ro } = useFetch(() => orderService.getSellerOrders(), [], ["orders"]);
 
   const pending = batches?.filter((b) => b.approval_status === "Pending") ?? [];
   const onSale = batches?.filter((b) => b.approval_status === "Approved") ?? [];

@@ -47,7 +47,7 @@ function FarmCard({ f }: { f: FarmListItem }) {
 
 export default function SellerFarmsPage() {
   const { isMd } = useLayout();
-  const { data: farms, loading, refetch } = useFetch(() => farmService.getMyFarms(), []);
+  const { data: farms, loading, refetch } = useFetch(() => farmService.getMyFarms(), [], ["farms"]);
 
   if (loading) {
     return (

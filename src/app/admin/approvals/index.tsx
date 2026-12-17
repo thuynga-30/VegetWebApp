@@ -63,7 +63,8 @@ export default function ApprovalsPage() {
   // getPending() chỉ trả lô đang chờ duyệt; các bộ lọc khác lấy toàn bộ rồi lọc phía client
   const { data: batches, loading, refetch } = useFetch(
     () => (filter === "Pending" ? approvalService.getPending() : approvalService.getAll()),
-    [filter]
+    [filter],
+    ["approvals"]
   );
   const list = (batches ?? []).filter((b) => (filter === "All" ? true : b.approval_status === filter));
 

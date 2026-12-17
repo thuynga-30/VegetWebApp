@@ -205,7 +205,7 @@ export default function AdminOrdersPage() {
   const asTable = width >= 1100; // sidebar 256px + 6–7 cột cần đủ rộng
 
   const [tab, setTab] = useState<Tab>("Pending");
-  const { data: orders, loading, refetch } = useFetch(() => orderService.getAll(), []);
+  const { data: orders, loading, refetch } = useFetch(() => orderService.getAll(), [], ["orders"]);
   const [actingId, setActingId] = useState<number | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
 

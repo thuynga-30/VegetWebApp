@@ -54,7 +54,7 @@ function FarmCard({ f }: { f: FarmListItem }) {
 
 export default function FarmsPage() {
   const { isMd } = useLayout();
-  const { data: farms, loading, refetch } = useFetch(() => farmService.getAllAdmin(), []);
+  const { data: farms, loading, refetch } = useFetch(() => farmService.getAllAdmin(), [], ["farms"]);
 
   return (
     <PanelPage onRefresh={refetch}>
