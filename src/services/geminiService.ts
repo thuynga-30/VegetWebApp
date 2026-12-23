@@ -29,7 +29,7 @@ export const geminiService = {
         GeminiChatResponse,
         { message: string }
       >("/gemini/chat", {
-        message},  { timeout: 60000 }
+        message},  { timeout: 1200000 }
       );
 
       return response;

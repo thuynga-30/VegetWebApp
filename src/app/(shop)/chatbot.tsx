@@ -1,4 +1,4 @@
-
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useState, useRef, useEffect } from "react";
 import {
   View,
@@ -16,6 +16,8 @@ import { colors } from "@/theme";
 import { geminiService } from "@/services/geminiService";
 import { Link } from "expo-router";
 import type { GeminiProduct } from "@/services/geminiService";
+import { useContext } from "react";
+import { AuthContext } from "@/context/AuthContext";
 type ChatMessage = {
   id: string;
   text: string;
@@ -25,29 +27,110 @@ type ChatMessage = {
 };
 
 export default function ChatbotScreen() {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      text: "Xin chào! Tôi là trợ lý AI VegetWeb. Bạn muốn tìm hiểu món ăn hoặc nguyên liệu nào?",
-      sender: "bot",
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
+  const auth = useContext(AuthContext);
+
+  const user = auth?.user;
+  const userId = user?.id;
+
+  const CHAT_STORAGE_KEY = userId
+    ? `@greenfarmer_ai_chat_history_${userId}`
+    : "@greenfarmer_ai_chat_history_guest";
+  const welcomeMessage: ChatMessage = {
+    id: "welcome",
+    text: "Xin chào! Tôi là trợ lý AI VegetWeb. Bạn muốn tìm hiểu món ăn hoặc nguyên liệu nào?",
+    sender: "bot",
+  };
 
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
 
   const listRef = useRef<FlatList<ChatMessage>>(null);
-
+  // Đọc lịch sử chat khi mở màn hình
   useEffect(() => {
-    listRef.current?.scrollToEnd({ animated: true });
-  }, [messages, loading]);
+    const loadChatHistory = async () => {
+      try {
+        const savedHistory = await AsyncStorage.getItem(
+          CHAT_STORAGE_KEY
+        );
 
+        if (savedHistory) {
+          const parsedHistory = JSON.parse(savedHistory);
 
+          if (Array.isArray(parsedHistory)) {
+            setMessages(
+              parsedHistory.length > 0
+                ? parsedHistory
+                : [welcomeMessage]
+            );
+          } else {
+            setMessages([welcomeMessage]);
+          }
+        } else {
+          setMessages([welcomeMessage]);
+        }
+      } catch (error) {
+        console.log("Không thể tải lịch sử chat:", error);
+        setMessages([welcomeMessage]);
+      } finally {
+        setHistoryLoaded(true);
+      }
+    };
+
+    loadChatHistory();
+  }, []);
+
+  // Tự động lưu mỗi khi danh sách tin nhắn thay đổi
+  useEffect(() => {
+    if (!auth?.ready) return;
+
+    const loadChatHistory = async () => {
+      try {
+        const savedHistory = await AsyncStorage.getItem(CHAT_STORAGE_KEY);
+
+        if (savedHistory) {
+          const parsedHistory = JSON.parse(savedHistory);
+          setMessages(
+            Array.isArray(parsedHistory) && parsedHistory.length > 0
+              ? parsedHistory
+              : [welcomeMessage]
+          );
+        } else {
+          setMessages([welcomeMessage]);
+        }
+      } catch (error) {
+        console.log("Không thể tải lịch sử chat:", error);
+        setMessages([welcomeMessage]);
+      } finally {
+        setHistoryLoaded(true);
+      }
+    };
+
+    setHistoryLoaded(false);
+    loadChatHistory();
+  }, [auth?.ready, CHAT_STORAGE_KEY]);
+
+ useEffect(() => {
+  if (!auth?.ready || !historyLoaded) return;
+
+  const saveChatHistory = async () => {
+    try {
+      await AsyncStorage.setItem(
+        CHAT_STORAGE_KEY,
+        JSON.stringify(messages)
+      );
+    } catch (error) {
+      console.log("Không thể lưu lịch sử chat:", error);
+    }
+  };
+
+  saveChatHistory();
+}, [messages, historyLoaded, auth?.ready, CHAT_STORAGE_KEY]);
   const handleSend = async () => {
     const message = input.trim();
 
-    if (!message || loading) return;
-
+    if (!message || loading || !historyLoaded) return;
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
       text: message,
@@ -276,7 +359,7 @@ export default function ChatbotScreen() {
   };
 
   return (
-  <Screen scroll={false}>
+    <Screen scroll={false}>
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -322,16 +405,14 @@ export default function ChatbotScreen() {
             style={styles.input}
             multiline
             maxLength={2000}
-            editable={!loading}
-          />
+            editable={!loading && historyLoaded} />
 
           <Pressable
             onPress={handleSend}
-            disabled={!input.trim() || loading}
-            style={[
+            disabled={!input.trim() || loading || !historyLoaded} style={[
               styles.sendButton,
-              (!input.trim() || loading) && styles.disabledButton,
-            ]}
+              (!input.trim() || loading || !historyLoaded) &&
+              styles.disabledButton]}
           >
             <Txt style={styles.sendText}>Gửi</Txt>
           </Pressable>

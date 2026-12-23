@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "orientation": "default",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
+    // "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "vn.greenfarmer.app",
@@ -18,7 +18,7 @@
     "android": {
       "package": "vn.greenfarmer.app",
       "permissions": ["CAMERA"],
-      "usesCleartextTraffic": true
+      // "usesCleartextTraffic": true
     },
     "web": {
       "bundler": "metro",

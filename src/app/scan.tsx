@@ -77,7 +77,7 @@ export default function ScanScreen() {
   return (
     <View style={styles.container}>
       <CameraView
-        style={StyleSheet.absoluteFillObject}
+        style={StyleSheet.absoluteFill} 
         facing="back"
         barcodeScannerSettings={{
           barcodeTypes: ["qr"],
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
   },
