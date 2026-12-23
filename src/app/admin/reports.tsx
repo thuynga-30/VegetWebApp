@@ -26,8 +26,8 @@ function Card({ title, children, flex }: { title: string; children: React.ReactN
 
 export default function ReportsPage() {
   const { isMd } = useLayout();
-  const { data: orders, refetch: ro } = useFetch(() => orderService.getAll(), []);
-  const { data: batches, refetch: rb } = useFetch(() => batchService.getAllAdmin(), []);
+  const { data: orders, refetch: ro } = useFetch(() => orderService.getAll(), [], ["orders"]);
+  const { data: batches, refetch: rb } = useFetch(() => batchService.getAllAdmin(), [], ["approvals"]);
 
   // Số đơn theo tháng, không tính đơn đã hủy/từ chối, sắp xếp theo thời gian tăng dần
   const monthly = useMemo(() => {

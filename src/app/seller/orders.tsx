@@ -216,8 +216,8 @@ export default function SellerOrdersPage() {
   const asTable = width >= 1100; // sidebar 256px + 7 cột cần đủ rộng
 
   const [tab, setTab] = useState<Tab>("Active");
-  const { data: orders, loading, refetch } = useFetch(() => orderService.getSellerOrders(), []);
-  const { data: myBatches } = useFetch(() => batchService.getMyBatches(), []);
+  const { data: orders, loading, refetch } = useFetch(() => orderService.getSellerOrders(), [], ["orders"]);
+  const { data: myBatches } = useFetch(() => batchService.getMyBatches(), [], ["approvals"]);
   const [actingId, setActingId] = useState<number | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
 

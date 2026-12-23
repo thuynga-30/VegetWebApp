@@ -12,6 +12,7 @@ import {
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { colors } from "@/theme";
+import { RealtimeConnection } from "@/components/common/RealtimeConnection";
 
 export default function RootLayout() {
   // Font của bản web gốc: Be Vietnam Pro
@@ -27,6 +28,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
+        <RealtimeConnection />
         <CartProvider>
           <StatusBar style="dark" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />

@@ -64,7 +64,7 @@ function OrderRow({ o }: { o: OrderWithDetails }) {
 }
 
 export default function MyOrdersPage() {
-  const { data: orders, loading } = useFetch(() => orderService.getMyOrders(), []);
+  const { data: orders, loading } = useFetch(() => orderService.getMyOrders(), [], ["orders"]);
   const [tab, setTab] = useState<OrderTab>("All");
 
   const filtered = useMemo(() => {

@@ -39,7 +39,7 @@ export default function ProductDetailPage() {
   const [cartMessage, setCartMessage] = useState("");
   const [cartError, setCartError] = useState("");
 
-  const { data: product, loading } = useFetch(() => productService.getById(productId), [productId]);
+  const { data: product, loading } = useFetch(() => productService.getById(productId), [productId], ["stock"]);
 
   if (loading) {
     return (

@@ -76,8 +76,8 @@ export default function HomePage() {
   const router = useRouter();
   const { isMd } = useLayout();
 
-  const products = useFetch(() => productService.getAll({ page: 1, limit: 8, sort: "newest" }), []);
-  const farms = useFetch(() => farmService.getAll(), []);
+  const products = useFetch(() => productService.getAll({ page: 1, limit: 8, sort: "newest" }), [], ["stock"]);
+  const farms = useFetch(() => farmService.getAll(), [], ["stock"]);
   const categories = useFetch(() => categoryService.getAll(), []);
 
   const productList = products.data?.data ?? [];

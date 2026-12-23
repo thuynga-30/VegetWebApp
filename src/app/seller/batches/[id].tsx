@@ -52,8 +52,8 @@ export default function BatchDetailPage() {
   const { width } = useWindowDimensions();
   const narrow = width < 520;
 
-  const { data: batch, loading, refetch: refetchBatch } = useFetch(() => batchService.getById(batchId), [id]);
-  const { data: logs, loading: logsLoading, refetch: refetchLogs } = useFetch(() => batchService.getLogs(batchId), [id]);
+  const { data: batch, loading, refetch: refetchBatch } = useFetch(() => batchService.getById(batchId), [id], ["approvals", "stock"]);
+  const { data: logs, loading: logsLoading, refetch: refetchLogs } = useFetch(() => batchService.getLogs(batchId), [id], ["approvals"]);
 
   // Nhật ký canh tác
   const [showForm, setShowForm] = useState(false);

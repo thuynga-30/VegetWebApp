@@ -72,7 +72,7 @@ export default function ApprovalDetailPage() {
   const { width } = useWindowDimensions();
   const narrow = width < 520;
 
-  const { data: batch, loading, refetch } = useFetch(() => approvalService.getById(Number(id)), [id]);
+  const { data: batch, loading, refetch } = useFetch(() => approvalService.getById(Number(id)), [id], ["approvals"]);
   const [note, setNote] = useState("");
   const [trust, setTrust] = useState<TrustLevel>("Low");
   const [submitting, setSubmitting] = useState(false);

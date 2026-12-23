@@ -108,7 +108,7 @@ function BatchCard({ b }: { b: BatchListItem }) {
 export default function BatchListPage() {
   const { width } = useWindowDimensions();
   const asTable = width >= 1100; // sidebar 256px + 6 cột cần đủ rộng
-  const { data: batches, loading, refetch } = useFetch(() => batchService.getMyBatches(), []);
+  const { data: batches, loading, refetch } = useFetch(() => batchService.getMyBatches(), [], ["approvals", "stock"]);
   const empty = !loading && (!batches || batches.length === 0);
 
   const headCell = (w: number, label: string, right?: boolean) => (

@@ -106,7 +106,7 @@ export default function FarmApprovalDetailPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { isMd } = useLayout();
-  const { data: farm, loading } = useFetch(() => farmService.getByIdAdmin(Number(id)), [id]);
+  const { data: farm, loading } = useFetch(() => farmService.getByIdAdmin(Number(id)), [id], ["farms"]);
 
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);

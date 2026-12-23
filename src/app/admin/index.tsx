@@ -121,10 +121,10 @@ const COL = { id: 1, customer: 2, date: 1.4, value: 1.6 } as const;
 
 export default function AdminOverviewPage() {
   const { isMd } = useLayout();
-  const { data: batches, refetch: rb } = useFetch(() => batchService.getAllAdmin(), []);
-  const { data: orders, refetch: ro } = useFetch(() => orderService.getAll(), []);
+  const { data: batches, refetch: rb } = useFetch(() => batchService.getAllAdmin(), [], ["approvals"]);
+  const { data: orders, refetch: ro } = useFetch(() => orderService.getAll(), [], ["orders"]);
   const { data: userCount, refetch: ru } = useFetch(() => userService.getCount(), []);
-  const { data: farms, refetch: rf, } = useFetch(() => farmService.getAllAdmin(), []);
+  const { data: farms, refetch: rf, } = useFetch(() => farmService.getAllAdmin(), [], ["farms"]);
   const pending = batches?.filter((b) => b.approval_status === "Pending") ?? [];
   const pendingFarms = farms?.filter((farm) => farm.status === "pending") ?? [];
   const onSale = batches?.filter((b) => b.approval_status === "Approved").length ?? 0;
